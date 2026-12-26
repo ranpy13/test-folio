@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: build backend
-        working-directory: backned
+        working-directory: backend
         run: cargo build --verbose
       - name: run backned tests
         working-directory: backend
