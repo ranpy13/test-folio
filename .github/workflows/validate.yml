@@ -10,25 +10,32 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  build:
+  frontend-build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
 
     steps:
-      - uses: actions/checkout@v4
-      - name: build backend
-        working-directory: backend
-        run: cargo build --verbose --locked
-      - name: run backned tests
-        working-directory: backend
-        run: cargo test --verbose --no-fail-fast --jobs 2 --frozen
-
+      - uses: actions/checkout@v6
       - uses: oven-sh/setup-bun@v2
       - name: install deps
-        working-directory: frontend
         run: bun install --frozen-lockfile
       - name: build frontend
-        working-directory: frontend
         run: bun run build
       - name: run frontend tests
-        working-directory: frontend
         run: bun test --pass-with-no-tests --coverage
+
+  backend-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: build backend
+        run: cargo build --verbose --locked
+      - name: run backned tests
+        run: cargo test --verbose --no-fail-fast --jobs 2 --frozen
