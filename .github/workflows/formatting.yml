@@ -5,26 +5,32 @@ on:
   pull_request:
 
 jobs:
-  test:
+  frontned-format:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
 
     steps:
       - uses: actions/checkout@v4
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+      - name: frontend formatting
+        run: |
+            bun install --frozen-lockfile
+            bun run format:check
 
+  backend-format:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+
+    steps:
+      - uses: actions/checkout@v4
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
-
       - name: backend formatting
-        working-directory: ./backend
         run: cargo fmt --all -- --check
-
-      - name: Install Bun
-        uses: oven-sh/setup-bun@v2
-
-      - name: frontend formatting
-        working-directory: ./frontend
-        run: |
-            bun install --frozen-lockfile
-            bun run format:check
